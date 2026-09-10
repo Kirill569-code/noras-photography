@@ -1,0 +1,124 @@
+import { useEffect, useState } from "react";
+import { motion } from "framer-motion";
+import axios from "axios";
+import { toast } from "sonner";
+import { Camera } from "lucide-react";
+import { useLang } from "@/i18n";
+
+const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
+const EMAIL = "norasphotography@gmx.de";
+
+const inputCls =
+  "w-full bg-transparent border-0 border-b border-[#333333] focus:border-neutral-50 rounded-none px-0 py-4 font-sans text-base font-light text-neutral-50 placeholder:text-neutral-600 outline-none transition-colors duration-300";
+
+export default function Booking({ selectedService }) {
+  const { t } = useLang();
+  const services = t("services.items");
+  const [form, setForm] = useState({ name: "", email: "", service: "", date: "", message: "" });
+  const [sending, setSending] = useState(false);
+  const [sent, setSent] = useState(false);
+
+  useEffect(() => {
+    if (selectedService) setForm((f) => ({ ...f, service: selectedService }));
+  }, [selectedService]);
+
+  const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }));
+
+  const submit = async (e) => {
+    e.preventDefault();
+    setSending(true);
+    try {
+      await axios.post(`${API}/bookings`, form);
+      setSent(true);
+      toast.success(t("booking.toastSuccess"));
+    } catch {
+      toast.error(t("booking.toastError"));
+    } finally {
+      setSending(false);
+    }
+  };
+
+  return (
+    <section id="booking" className="px-6 md:px-12 py-32 md:py-48 border-t border-[#333333]">
+      <div className="grid grid-cols-1 md:grid-cols-12 gap-16">
+        <motion.div
+          initial={{ opacity: 0, y: 40 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-80px" }}
+          transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+          className="md:col-span-5"
+        >
+          <p className="font-sans text-xs uppercase tracking-[0.4em] text-neutral-500 mb-10">{t("booking.label")}</p>
+          <h2 className="font-serif text-5xl md:text-7xl tracking-tighter leading-[0.9] mb-10">
+            {t("booking.heading1")}<br />
+            <span className="italic text-outline">{t("booking.heading2")}</span><br />
+            {t("booking.heading3")}
+          </h2>
+          <p className="font-sans text-base font-light leading-relaxed text-neutral-400 max-w-sm mb-16">
+            {t("booking.intro")}
+          </p>
+          <a href={`mailto:${EMAIL}`}
+            className="font-serif text-2xl md:text-4xl tracking-tight break-all hover:italic transition-all duration-300">
+            {EMAIL}
+          </a>
+        </motion.div>
+
+        <motion.div
+          initial={{ opacity: 0, y: 40 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-80px" }}
+          transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1], delay: 0.15 }}
+          className="md:col-span-7"
+        >
+          {sent ? (
+            <div className="h-full flex flex-col items-start justify-center border border-[#333333] p-12">
+              <Camera className="w-10 h-10 mb-8 text-neutral-400" />
+              <h3 className="font-serif text-4xl tracking-tighter mb-4">{t("booking.thankYou")} {form.name.split(" ")[0]}.</h3>
+              <p className="font-sans text-base font-light text-neutral-400 max-w-md">
+                {t("booking.successA")} <span className="text-neutral-50">{form.service}</span>
+                {t("booking.successB")} <span className="text-neutral-50">{form.date}</span>
+                {t("booking.successC")} <span className="text-neutral-50">{form.email}</span>
+                {t("booking.successD")}
+              </p>
+            </div>
+          ) : (
+            <form onSubmit={submit} className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-10">
+              <div>
+                <label className="font-sans text-[10px] uppercase tracking-[0.3em] text-neutral-500">{t("booking.name")}</label>
+                <input required value={form.name} onChange={set("name")} placeholder={t("booking.namePh")} className={inputCls} />
+              </div>
+              <div>
+                <label className="font-sans text-[10px] uppercase tracking-[0.3em] text-neutral-500">{t("booking.email")}</label>
+                <input required type="email" value={form.email} onChange={set("email")} placeholder={t("booking.emailPh")} className={inputCls} />
+              </div>
+              <div>
+                <label className="font-sans text-[10px] uppercase tracking-[0.3em] text-neutral-500">{t("booking.service")}</label>
+                <select required value={form.service} onChange={set("service")}
+                  className={`${inputCls} appearance-none cursor-pointer [&>option]:bg-[#0a0a0a]`}>
+                  <option value="" disabled>{t("booking.servicePh")}</option>
+                  {services.map((s) => (
+                    <option key={s.name}>{s.name}</option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="font-sans text-[10px] uppercase tracking-[0.3em] text-neutral-500">{t("booking.date")}</label>
+                <input required type="date" value={form.date} onChange={set("date")} className={`${inputCls} [color-scheme:dark]`} />
+              </div>
+              <div className="md:col-span-2">
+                <label className="font-sans text-[10px] uppercase tracking-[0.3em] text-neutral-500">{t("booking.story")}</label>
+                <textarea rows={4} value={form.message} onChange={set("message")} placeholder={t("booking.storyPh")} className={`${inputCls} resize-none`} />
+              </div>
+              <div className="md:col-span-2">
+                <button type="submit" disabled={sending}
+                  className="w-full md:w-auto font-sans text-xs uppercase tracking-[0.25em] bg-neutral-50 text-[#0a0a0a] px-12 py-5 border border-neutral-50 hover:bg-transparent hover:text-neutral-50 transition-colors duration-300 disabled:opacity-50">
+                  {sending ? t("booking.sending") : t("booking.submit")}
+                </button>
+              </div>
+            </form>
+          )}
+        </motion.div>
+      </div>
+    </section>
+  );
+}
