@@ -1,16 +1,16 @@
 import { useEffect, useState } from "react";
-import "@/App.css";
+import "./App.css";
 import Lenis from "lenis";
 import { Toaster } from "sonner";
-import { LanguageProvider } from "@/i18n";
-import Nav from "@/components/Nav";
-import Hero from "@/components/Hero";
-import Marquee from "@/components/Marquee";
-import Manifesto from "@/components/Manifesto";
-import Gallery from "@/components/Gallery";
-import Services from "@/components/Services";
-import Booking from "@/components/Booking";
-import Footer from "@/components/Footer";
+import { LanguageProvider } from "./i18n";
+import Nav from "./components/Nav";
+import Hero from "./components/Hero";
+import Marquee from "./components/Marquee";
+import Manifesto from "./components/Manifesto";
+import Gallery from "./components/Gallery";
+import Services from "./components/Services";
+import Booking from "./components/Booking";
+import Footer from "./components/Footer";
 
 export default function App() {
   const [selectedService, setSelectedService] = useState("");
@@ -47,3 +47,4 @@ export default function App() {
       </div>
     </LanguageProvider>
   );
+}
